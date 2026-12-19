@@ -152,6 +152,23 @@ class JSONLParserTest(test_lib.ParserTestCase):
         )
         self.assertEqual(extraction_warnings[2].message, expected_message)
 
+    def testParseWithLeadingEmptyLine(self):
+        """Tests the Parse function on a file that starts with an empty line."""
+        parser = jsonl_parser.JSONLParser()
+        storage_writer = self._ParseFile(
+            ["jsonl", "kunai_leading_empty_line.jsonl"], parser
+        )
+
+        number_of_event_data = storage_writer.GetNumberOfAttributeContainers(
+            "event_data"
+        )
+        self.assertEqual(number_of_event_data, 7)
+
+        number_of_warnings = storage_writer.GetNumberOfAttributeContainers(
+            "extraction_warning"
+        )
+        self.assertEqual(number_of_warnings, 0)
+
     def testParseWithConsecutiveFailures(self):
         """Tests the Parse function on a file exceeding consecutive line failures."""
         parser = jsonl_parser.JSONLParser()

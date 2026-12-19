@@ -45,6 +45,10 @@ class JSONLParser(interface.FileObjectParser):
 
         try:
             line = text_file_object.readline(size=self._MAXIMUM_LINE_LENGTH)
+
+            # Skip leading empty lines, some log writers start the file with one.
+            while line and not line.strip():
+                line = text_file_object.readline(size=self._MAXIMUM_LINE_LENGTH)
         except UnicodeDecodeError:
             raise errors.WrongParser("Not a JSON-L file or encoding not supported.")
 
