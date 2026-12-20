@@ -468,6 +468,103 @@ class KunaiSendDataEventData(KunaiEventData):
         self.source_port = None
 
 
+class KunaiInitModuleEventData(KunaiEventData):
+    """Kunai init_module (kernel module load) event data.
+
+    Attributes:
+      loaded (bool): True if the kernel module was loaded.
+      module_arguments (str): arguments the kernel module was loaded with.
+      module_name (str): name of the kernel module.
+      syscall (str): system call used to load the kernel module.
+    """
+
+    DATA_TYPE = "kunai:init_module"
+
+    def __init__(self):
+        """Initializes event data."""
+        super().__init__()
+        self.loaded = None
+        self.module_arguments = None
+        self.module_name = None
+        self.syscall = None
+
+
+class KunaiReadConfigEventData(KunaiEventData):
+    """Kunai read_config (configuration file read) event data.
+
+    Attributes:
+      path (str): path of the configuration file that was read.
+    """
+
+    DATA_TYPE = "kunai:read_config"
+
+    def __init__(self):
+        """Initializes event data."""
+        super().__init__()
+        self.path = None
+
+
+class KunaiStartEventData(KunaiEventData):
+    """Kunai start (Kunai started) event data.
+
+    Attributes:
+      boot_time (dfdatetime.DateTimeValues): date and time the system was booted.
+      kunai_config_sha256_hash (str): SHA-256 hash of the Kunai configuration.
+      kunai_executable (str): path of the Kunai executable.
+      kunai_executable_hash_error (str): error that prevented hashing the Kunai
+          executable.
+      kunai_executable_md5_hash (str): MD5 hash of the Kunai executable.
+      kunai_executable_sha1_hash (str): SHA-1 hash of the Kunai executable.
+      kunai_executable_sha256_hash (str): SHA-256 hash of the Kunai executable.
+      kunai_executable_sha512_hash (str): SHA-512 hash of the Kunai executable.
+      kunai_executable_size (int): size of the Kunai executable, in bytes.
+      kunai_version (str): version of Kunai.
+      system_domain_name (str): domain name of the system.
+      system_machine (str): hardware identifier of the system.
+      system_name (str): name of the operating system.
+      system_release (str): release of the operating system kernel.
+      system_version (str): version of the operating system kernel.
+      uptime (float): number of seconds the system was up.
+    """
+
+    DATA_TYPE = "kunai:start"
+
+    def __init__(self):
+        """Initializes event data."""
+        super().__init__()
+        self.boot_time = None
+        self.kunai_config_sha256_hash = None
+        self.kunai_executable = None
+        self.kunai_executable_hash_error = None
+        self.kunai_executable_md5_hash = None
+        self.kunai_executable_sha1_hash = None
+        self.kunai_executable_sha256_hash = None
+        self.kunai_executable_sha512_hash = None
+        self.kunai_executable_size = None
+        self.kunai_version = None
+        self.system_domain_name = None
+        self.system_machine = None
+        self.system_name = None
+        self.system_release = None
+        self.system_version = None
+        self.uptime = None
+
+
+class KunaiWriteConfigEventData(KunaiEventData):
+    """Kunai write_config (configuration file write) event data.
+
+    Attributes:
+      path (str): path of the configuration file that was written.
+    """
+
+    DATA_TYPE = "kunai:write_config"
+
+    def __init__(self):
+        """Initializes event data."""
+        super().__init__()
+        self.path = None
+
+
 class KunaiJSONLPlugin(interface.JSONLPlugin):
     """JSON-L parser plugin for Kunai log files.
 
@@ -646,6 +743,43 @@ class KunaiJSONLPlugin(interface.JSONLPlugin):
         "source_port": ("data", "src", "port"),
     }
 
+    _INIT_MODULE_ATTRIBUTES = {
+        "loaded": ("data", "loaded"),
+        "module_arguments": ("data", "args"),
+        "module_name": ("data", "module_name"),
+        "syscall": ("data", "syscall"),
+    }
+
+    _CONFIG_ATTRIBUTES = {
+        "path": ("data", "path"),
+    }
+
+    _START_ATTRIBUTES = {
+        "kunai_config_sha256_hash": ("data", "kunai", "config", "sha256"),
+        "kunai_executable": ("data", "kunai", "exe", "path"),
+        "kunai_executable_hash_error": ("data", "kunai", "exe", "error"),
+        "kunai_executable_md5_hash": ("data", "kunai", "exe", "md5"),
+        "kunai_executable_sha1_hash": ("data", "kunai", "exe", "sha1"),
+        "kunai_executable_sha256_hash": ("data", "kunai", "exe", "sha256"),
+        "kunai_executable_sha512_hash": ("data", "kunai", "exe", "sha512"),
+        "kunai_executable_size": ("data", "kunai", "exe", "size"),
+        "kunai_version": ("data", "kunai", "version"),
+        "system_domain_name": ("data", "system", "domainname"),
+        "system_machine": ("data", "system", "machine"),
+        "system_name": ("data", "system", "sysname"),
+        "system_release": ("data", "system", "release"),
+        "system_version": ("data", "system", "version"),
+        "uptime": ("data", "system", "uptime"),
+    }
+
+    # Maps the name of a date and time attribute of the event data to the path of
+    # the ISO 8601 string in the JSON dictionary of the log record. Attributes that
+    # the event data class does not have are skipped.
+    _DATE_TIME_ATTRIBUTES = {
+        "boot_time": ("data", "system", "boot_time"),
+        "recorded_time": ("info", "utc_time"),
+    }
+
     # Maps the name of a Kunai event to the event data class and the attributes
     # that are specific to that event.
     _EVENT_DEFINITIONS = {
@@ -662,9 +796,13 @@ class KunaiJSONLPlugin(interface.JSONLPlugin):
         "file_create": (KunaiFileCreateEventData, _FILE_CREATE_ATTRIBUTES),
         "file_rename": (KunaiFileRenameEventData, _FILE_RENAME_ATTRIBUTES),
         "file_unlink": (KunaiFileUnlinkEventData, _FILE_UNLINK_ATTRIBUTES),
+        "init_module": (KunaiInitModuleEventData, _INIT_MODULE_ATTRIBUTES),
         "kill": (KunaiKillEventData, _KILL_ATTRIBUTES),
         "mmap_exec": (KunaiMmapExecEventData, _MMAP_EXEC_ATTRIBUTES),
+        "read_config": (KunaiReadConfigEventData, _CONFIG_ATTRIBUTES),
         "send_data": (KunaiSendDataEventData, _SEND_DATA_ATTRIBUTES),
+        "start": (KunaiStartEventData, _START_ATTRIBUTES),
+        "write_config": (KunaiWriteConfigEventData, _CONFIG_ATTRIBUTES),
     }
 
     def _GetValueByPath(self, json_dict, path):
@@ -715,12 +853,15 @@ class KunaiJSONLPlugin(interface.JSONLPlugin):
 
         corrupted = False
 
-        time_string = self._GetValueByPath(json_dict, ("info", "utc_time"))
-        if time_string:
+        for attribute_name, path in self._DATE_TIME_ATTRIBUTES.items():
+            time_string = self._GetValueByPath(json_dict, path)
+            if not time_string or not hasattr(event_data, attribute_name):
+                continue
+
             try:
                 date_time = dfdatetime_time_elements.TimeElementsInNanoseconds()
                 date_time.CopyFromStringISO8601(time_string)
-                event_data.recorded_time = date_time
+                setattr(event_data, attribute_name, date_time)
             except ValueError as exception:
                 parser_mediator.ProduceWarning(
                     f"Unable to parse ISO8601 string: {time_string:s} with error: "

@@ -49,7 +49,7 @@ class KunaiJSONLPluginTest(test_lib.JSONLPluginTestCase):
         number_of_event_data = storage_writer.GetNumberOfAttributeContainers(
             "event_data"
         )
-        self.assertEqual(number_of_event_data, 17)
+        self.assertEqual(number_of_event_data, 21)
 
         number_of_warnings = storage_writer.GetNumberOfAttributeContainers(
             "extraction_warning"
@@ -422,6 +422,82 @@ class KunaiJSONLPluginTest(test_lib.JSONLPluginTestCase):
             "socket_type": "SOCK_RAW",
         }
         event_data = storage_writer.GetAttributeContainerByIndex("event_data", 16)
+        self.CheckEventData(event_data, expected_event_values)
+
+        # Kernel module load: an empty arguments value is not set.
+        expected_event_values = {
+            "ancestors": "kernel|kernel",
+            "command_line": "/usr/bin/modprobe -q -- char-major-10-223",
+            "data_type": "kunai:init_module",
+            "event_identifier": 20,
+            "executable": "/usr/bin/kmod",
+            "loaded": True,
+            "module_arguments": None,
+            "module_name": "uinput",
+            "parent_process_name": "kworker/u513:1",
+            "process_identifier": 1624,
+            "process_name": "modprobe",
+            "recorded_time": "2026-12-20T22:25:35.065220532+00:00",
+            "syscall": "finit_module",
+        }
+        event_data = storage_writer.GetAttributeContainerByIndex("event_data", 17)
+        self.CheckEventData(event_data, expected_event_values)
+
+        # Kunai start: has no process information of its own, and a boot time.
+        expected_event_values = {
+            "batch_identifier": 0,
+            "boot_time": "2026-12-20T22:25:13.804894609+00:00",
+            "command_line": None,
+            "data_type": "kunai:start",
+            "event_identifier": 1101,
+            "executable": None,
+            "kunai_config_sha256_hash": (
+                "85a6ffc93787b11747c99a68d5817f2acaff83a91df4c116f235e0cd528ac39d"
+            ),
+            "kunai_executable": "/usr/bin/kunai",
+            "kunai_executable_hash_error": None,
+            "kunai_executable_md5_hash": "ec4071d82a7495ef40afe9a9f229493b",
+            "kunai_executable_sha256_hash": (
+                "cfcd7ee3594e1136290ef3327f1b5bfe550af0cda4fdf5cea46645254b3daba3"
+            ),
+            "kunai_executable_size": 28925688,
+            "kunai_version": "0.6.2",
+            "process_name": "kunai",
+            "recorded_time": "2026-12-20T22:25:32.628462423+00:00",
+            "system_domain_name": "(none)",
+            "system_machine": "x86_64",
+            "system_name": "Linux",
+            "system_release": "7.3.9-300.fc45.x86_64",
+            "system_version": "#1 SMP PREEMPT_DYNAMIC Mon Dec 14 15:21:30 UTC 2026",
+            "uptime": 18.99,
+        }
+        event_data = storage_writer.GetAttributeContainerByIndex("event_data", 18)
+        self.CheckEventData(event_data, expected_event_values)
+
+        # Configuration file write, where Kunai could not resolve the process.
+        expected_event_values = {
+            "ancestors": None,
+            "command_line": "?",
+            "data_type": "kunai:write_config",
+            "event_identifier": 84,
+            "executable": "?",
+            "path": "/etc/cups/subscriptions.conf.N",
+            "process_name": "cupsd",
+            "recorded_time": "2026-12-20T22:26:06.877539545+00:00",
+        }
+        event_data = storage_writer.GetAttributeContainerByIndex("event_data", 19)
+        self.CheckEventData(event_data, expected_event_values)
+
+        # Configuration file read.
+        expected_event_values = {
+            "command_line": "/usr/lib/systemd/systemd-user-sessions stop",
+            "data_type": "kunai:read_config",
+            "event_identifier": 82,
+            "path": "/etc/selinux/config",
+            "process_name": "systemd-user-se",
+            "recorded_time": "2026-12-20T22:25:07.206691903+00:00",
+        }
+        event_data = storage_writer.GetAttributeContainerByIndex("event_data", 20)
         self.CheckEventData(event_data, expected_event_values)
 
 

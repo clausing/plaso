@@ -203,6 +203,25 @@ short_source: 'KUNAI'
 source: 'Kunai file_unlink'
 ---
 type: 'conditional'
+data_type: 'kunai:init_module'
+message:
+- 'Module name: {module_name}'
+- 'Syscall: {syscall}'
+- 'Arguments: {module_arguments}'
+- 'Loaded: {loaded}'
+- 'Command line: {command_line}'
+- 'Executable: {executable}'
+- 'PID: {process_identifier}'
+- 'User: {username}'
+- 'Hostname: {hostname}'
+short_message:
+- 'Module name: {module_name}'
+- 'Loaded: {loaded}'
+- 'Process: {process_name}'
+short_source: 'KUNAI'
+source: 'Kunai init_module'
+---
+type: 'conditional'
 data_type: 'kunai:kill'
 message:
 - 'Signal: {signal}'
@@ -239,6 +258,21 @@ short_source: 'KUNAI'
 source: 'Kunai mmap_exec'
 ---
 type: 'conditional'
+data_type: 'kunai:read_config'
+message:
+- 'Path: {path}'
+- 'Command line: {command_line}'
+- 'Executable: {executable}'
+- 'PID: {process_identifier}'
+- 'User: {username}'
+- 'Hostname: {hostname}'
+short_message:
+- 'Path: {path}'
+- 'Process: {process_name}'
+short_source: 'KUNAI'
+source: 'Kunai read_config'
+---
+type: 'conditional'
 data_type: 'kunai:send_data'
 message:
 - 'Source: {source_ip_address}'
@@ -261,6 +295,40 @@ short_message:
 - 'Process: {process_name}'
 short_source: 'KUNAI'
 source: 'Kunai send_data'
+---
+type: 'conditional'
+data_type: 'kunai:start'
+message:
+- 'Kunai version: {kunai_version}'
+- 'Kernel release: {system_release}'
+- 'Kernel version: {system_version}'
+- 'Machine: {system_machine}'
+- 'Uptime: {uptime}'
+- 'Kunai executable: {kunai_executable}'
+- 'Kunai executable SHA256: {kunai_executable_sha256_hash}'
+- 'Hash error: {kunai_executable_hash_error}'
+- 'Config SHA256: {kunai_config_sha256_hash}'
+- 'Hostname: {hostname}'
+short_message:
+- 'Kunai version: {kunai_version}'
+- 'Kernel release: {system_release}'
+short_source: 'KUNAI'
+source: 'Kunai start'
+---
+type: 'conditional'
+data_type: 'kunai:write_config'
+message:
+- 'Path: {path}'
+- 'Command line: {command_line}'
+- 'Executable: {executable}'
+- 'PID: {process_identifier}'
+- 'User: {username}'
+- 'Hostname: {hostname}'
+short_message:
+- 'Path: {path}'
+- 'Process: {process_name}'
+short_source: 'KUNAI'
+source: 'Kunai write_config'
 ---
 type: 'conditional'
 data_type: 'linux:apt_history_log:entry'

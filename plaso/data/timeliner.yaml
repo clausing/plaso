@@ -905,6 +905,12 @@ attribute_mappings:
   description: 'Recorded Time'
 place_holder_event: true
 ---
+data_type: 'kunai:init_module'
+attribute_mappings:
+- name: 'recorded_time'
+  description: 'Recorded Time'
+place_holder_event: true
+---
 data_type: 'kunai:kill'
 attribute_mappings:
 - name: 'recorded_time'
@@ -917,7 +923,27 @@ attribute_mappings:
   description: 'Recorded Time'
 place_holder_event: true
 ---
+data_type: 'kunai:read_config'
+attribute_mappings:
+- name: 'recorded_time'
+  description: 'Recorded Time'
+place_holder_event: true
+---
 data_type: 'kunai:send_data'
+attribute_mappings:
+- name: 'recorded_time'
+  description: 'Recorded Time'
+place_holder_event: true
+---
+data_type: 'kunai:start'
+attribute_mappings:
+- name: 'boot_time'
+  description: 'Boot Time'
+- name: 'recorded_time'
+  description: 'Recorded Time'
+place_holder_event: true
+---
+data_type: 'kunai:write_config'
 attribute_mappings:
 - name: 'recorded_time'
   description: 'Recorded Time'
