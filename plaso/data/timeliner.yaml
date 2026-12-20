@@ -839,6 +839,18 @@ attribute_mappings:
   description: 'Last Played Time'
 place_holder_event: true
 ---
+data_type: 'kunai:bpf_prog_load'
+attribute_mappings:
+- name: 'recorded_time'
+  description: 'Recorded Time'
+place_holder_event: true
+---
+data_type: 'kunai:bpf_socket_filter'
+attribute_mappings:
+- name: 'recorded_time'
+  description: 'Recorded Time'
+place_holder_event: true
+---
 data_type: 'kunai:connect'
 attribute_mappings:
 - name: 'recorded_time'
@@ -864,6 +876,48 @@ attribute_mappings:
 place_holder_event: true
 ---
 data_type: 'kunai:execve_script'
+attribute_mappings:
+- name: 'recorded_time'
+  description: 'Recorded Time'
+place_holder_event: true
+---
+data_type: 'kunai:exit_group'
+attribute_mappings:
+- name: 'recorded_time'
+  description: 'Recorded Time'
+place_holder_event: true
+---
+data_type: 'kunai:file_create'
+attribute_mappings:
+- name: 'recorded_time'
+  description: 'Recorded Time'
+place_holder_event: true
+---
+data_type: 'kunai:file_rename'
+attribute_mappings:
+- name: 'recorded_time'
+  description: 'Recorded Time'
+place_holder_event: true
+---
+data_type: 'kunai:file_unlink'
+attribute_mappings:
+- name: 'recorded_time'
+  description: 'Recorded Time'
+place_holder_event: true
+---
+data_type: 'kunai:kill'
+attribute_mappings:
+- name: 'recorded_time'
+  description: 'Recorded Time'
+place_holder_event: true
+---
+data_type: 'kunai:mmap_exec'
+attribute_mappings:
+- name: 'recorded_time'
+  description: 'Recorded Time'
+place_holder_event: true
+---
+data_type: 'kunai:send_data'
 attribute_mappings:
 - name: 'recorded_time'
   description: 'Recorded Time'

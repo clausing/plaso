@@ -49,7 +49,7 @@ class KunaiJSONLPluginTest(test_lib.JSONLPluginTestCase):
         number_of_event_data = storage_writer.GetNumberOfAttributeContainers(
             "event_data"
         )
-        self.assertEqual(number_of_event_data, 7)
+        self.assertEqual(number_of_event_data, 17)
 
         number_of_warnings = storage_writer.GetNumberOfAttributeContainers(
             "extraction_warning"
@@ -223,21 +223,205 @@ class KunaiJSONLPluginTest(test_lib.JSONLPluginTestCase):
         }
         event_data = storage_writer.GetAttributeContainerByIndex("event_data", 5)
         self.CheckEventData(event_data, expected_event_values)
-
-        # Event without a dedicated event data class.
+        # Event without a dedicated event data class: the specific data is kept as
+        # a JSON string.
         expected_event_values = {
-            "command_line": "/usr/lib/systemd/systemd-resolved",
+            "command_line": "/usr/bin/kunai run -c /etc/kunai.conf",
             "data": (
-                '{"command_line":"/usr/lib/systemd/systemd-resolved",'
-                '"path":"/tmp/example"}'
+                '{"ancestors":"/usr/lib/systemd/systemd","command_line":'
+                '"/usr/bin/kunai run -c /etc/kunai.conf","error_code":0,'
+                '"exe":{"path":"/usr/bin/kunai"}}'
             ),
             "data_type": "kunai:event",
-            "event_identifier": 999,
-            "event_name": "file_create",
-            "process_name": "systemd-resolve",
-            "recorded_time": "2026-09-29T19:02:00.553625634+00:00",
+            "event_identifier": 4,
+            "event_name": "exit",
+            "process_name": "kunai",
+            "recorded_time": "2026-12-20T21:15:00.703208218+00:00",
         }
         event_data = storage_writer.GetAttributeContainerByIndex("event_data", 6)
+        self.CheckEventData(event_data, expected_event_values)
+
+        # Process exit: an error code of 0 is a value, not a missing value. There is
+        # no top-level filter in these events.
+        expected_event_values = {
+            "command_line": "logger -p daemon.info -t heartbeat alive",
+            "data_type": "kunai:exit_group",
+            "error_code": 0,
+            "event_identifier": 5,
+            "executable": "/usr/bin/logger",
+            "filter_rules": None,
+            "filter_tags": None,
+            "parent_process_name": "crond",
+            "process_identifier": 62226,
+            "recorded_time": "2026-12-20T21:20:00.172740045+00:00",
+        }
+        event_data = storage_writer.GetAttributeContainerByIndex("event_data", 7)
+        self.CheckEventData(event_data, expected_event_values)
+
+        # File creation.
+        expected_event_values = {
+            "container_name": "host0",
+            "data_type": "kunai:file_create",
+            "event_identifier": 88,
+            "path": "/var/lib/rsyslog/imjournal.state.tmp.997.287513414.0",
+            "process_name": "in:imjournal",
+            "recorded_time": "2026-12-20T21:17:42.308910442+00:00",
+        }
+        event_data = storage_writer.GetAttributeContainerByIndex("event_data", 8)
+        self.CheckEventData(event_data, expected_event_values)
+
+        # File deletion.
+        expected_event_values = {
+            "data_type": "kunai:file_unlink",
+            "event_identifier": 86,
+            "path": "/var/log/kunai/events.log.326",
+            "recorded_time": "2026-12-20T21:15:00.703085508+00:00",
+            "success": True,
+        }
+        event_data = storage_writer.GetAttributeContainerByIndex("event_data", 9)
+        self.CheckEventData(event_data, expected_event_values)
+
+        # File rename.
+        expected_event_values = {
+            "data_type": "kunai:file_rename",
+            "event_identifier": 85,
+            "new_path": "/var/lib/rsyslog/imjournal.state",
+            "old_path": "/var/lib/rsyslog/imjournal.state.tmp.997.287513414.0",
+            "recorded_time": "2026-12-20T21:17:42.409425613+00:00",
+        }
+        event_data = storage_writer.GetAttributeContainerByIndex("event_data", 10)
+        self.CheckEventData(event_data, expected_event_values)
+
+        # Signal sent to a process.
+        expected_event_values = {
+            "data_type": "kunai:kill",
+            "event_identifier": 8,
+            "process_identifier": 1165,
+            "process_name": "in:immark",
+            "recorded_time": "2026-12-20T21:15:41.888469215+00:00",
+            "signal": "SIGTTOU",
+            "target_command_line": "/usr/sbin/rsyslogd -n",
+            "target_executable": "/usr/bin/rsyslogd",
+            "target_group_identifier": 0,
+            "target_group_name": "root",
+            "target_mount_namespace": 4026533167,
+            "target_process_guuid": "44091945-0300-0000-7ee6-8511e5030000",
+            "target_process_identifier": 997,
+            "target_process_name": "rsyslogd",
+            "target_thread_group_identifier": 997,
+            "target_user_identifier": 0,
+            "target_username": "root",
+        }
+        event_data = storage_writer.GetAttributeContainerByIndex("event_data", 11)
+        self.CheckEventData(event_data, expected_event_values)
+
+        # Executable file mapped into memory.
+        expected_event_values = {
+            "data_type": "kunai:mmap_exec",
+            "event_identifier": 41,
+            "mapped_hash_error": None,
+            "mapped_md5_hash": "7ffd6ae072f0be69e1c93503c85a467c",
+            "mapped_path": "/usr/lib64/libsystemd.so.0.45.0",
+            "mapped_sha1_hash": "30ab6e3a4b8f40bf34284a20100993e1b17dbe02",
+            "mapped_sha256_hash": (
+                "0ee74df555a9c1745179bc4c49d7ff03a234866586c1ed2b5cb0859ff06809fb"
+            ),
+            "mapped_size": 1380200,
+            "process_name": "logger",
+            "recorded_time": "2026-12-20T21:20:00.172637242+00:00",
+        }
+        event_data = storage_writer.GetAttributeContainerByIndex("event_data", 12)
+        self.CheckEventData(event_data, expected_event_values)
+
+        # Data sent over a network socket.
+        expected_event_values = {
+            "community_id": "1:WD/Sq05rokWR5NAmUbRh3oQ4nBQ=",
+            "data_entropy": 5.0635567,
+            "data_size": 347,
+            "data_type": "kunai:send_data",
+            "destination_hostname": "host1.example.com",
+            "destination_ip_address": "192.0.2.1",
+            "destination_is_public": False,
+            "destination_port": 514,
+            "event_identifier": 62,
+            "process_name": "rs:main Q:Reg",
+            "protocol": "UDP",
+            "recorded_time": "2026-12-20T21:36:31.370251867+00:00",
+            "socket_domain": "AF_INET",
+            "socket_type": "SOCK_DGRAM",
+            "source_ip_address": "0.0.0.0",
+            "source_port": 37835,
+        }
+        event_data = storage_writer.GetAttributeContainerByIndex("event_data", 13)
+        self.CheckEventData(event_data, expected_event_values)
+
+        # IPv6 network connection where Kunai could not resolve the process: it
+        # records "?" and an empty list of ancestors.
+        expected_event_values = {
+            "ancestors": None,
+            "command_line": "?",
+            "community_id": "1:KcT81HIVrB7xo2vJHA4FoHW71kg=",
+            "connected": True,
+            "container_name": "?",
+            "data_type": "kunai:connect",
+            "destination_hostname": "host2.example.com",
+            "destination_ip_address": "2001:db8::3",
+            "destination_is_public": True,
+            "destination_port": 80,
+            "event_identifier": 60,
+            "executable": "?",
+            "process_name": "NetworkManager",
+            "protocol": "TCP",
+            "recorded_time": "2026-12-20T21:17:48.213372690+00:00",
+            "socket_domain": "AF_INET6",
+            "socket_type": "SOCK_STREAM",
+            "source_ip_address": "2001:db8::2",
+            "source_port": 33674,
+        }
+        event_data = storage_writer.GetAttributeContainerByIndex("event_data", 14)
+        self.CheckEventData(event_data, expected_event_values)
+
+        # eBPF program load: empty values are not set.
+        expected_event_values = {
+            "bpf_program_attached_function": None,
+            "bpf_program_identifier": 758,
+            "bpf_program_kernel_symbol": "bpf_prog_b11459a0e11ca14c",
+            "bpf_program_loaded": True,
+            "bpf_program_md5_hash": "?",
+            "bpf_program_name": None,
+            "bpf_program_size": 0,
+            "bpf_program_tag": "b11459a0e11ca14c",
+            "bpf_program_type_identifier": 8,
+            "bpf_program_type_name": "cgroup_skb",
+            "bpf_program_verified_instructions": 2,
+            "data_type": "kunai:bpf_prog_load",
+            "event_identifier": 21,
+            "recorded_time": "2026-12-20T21:37:09.224810560+00:00",
+        }
+        event_data = storage_writer.GetAttributeContainerByIndex("event_data", 15)
+        self.CheckEventData(event_data, expected_event_values)
+
+        # eBPF socket filter: the filter of the event data is not the Kunai filter
+        # (rules and tags) of the log record.
+        expected_event_values = {
+            "attached": True,
+            "bpf_filter_length": 11,
+            "bpf_filter_md5_hash": "53b00728ce16fd94e444144da29b2af8",
+            "bpf_filter_sha1_hash": "aec9347c065e2c50b5d045e74b97d1855180e017",
+            "bpf_filter_sha256_hash": (
+                "3c7040f844f96246192846659ee3f061a984311c37c698c26f478054d5137efa"
+            ),
+            "bpf_filter_size": 88,
+            "data_type": "kunai:bpf_socket_filter",
+            "event_identifier": 22,
+            "filter_rules": None,
+            "filter_tags": None,
+            "protocol": "unknown(15)",
+            "recorded_time": "2026-12-20T21:37:09.435103550+00:00",
+            "socket_domain": "AF_NETLINK",
+            "socket_type": "SOCK_RAW",
+        }
+        event_data = storage_writer.GetAttributeContainerByIndex("event_data", 16)
         self.CheckEventData(event_data, expected_event_values)
 
 

@@ -222,6 +222,252 @@ class KunaiDNSQueryEventData(KunaiEventData):
         self.source_port = None
 
 
+class KunaiBPFProgramLoadEventData(KunaiEventData):
+    """Kunai bpf_prog_load (eBPF program load) event data.
+
+    Attributes:
+      bpf_program_attached_function (str): kernel function the program is
+          attached to.
+      bpf_program_identifier (int): identifier of the eBPF program.
+      bpf_program_kernel_symbol (str): kernel symbol of the eBPF program.
+      bpf_program_loaded (bool): True if the program was loaded.
+      bpf_program_md5_hash (str): MD5 hash of the eBPF program.
+      bpf_program_name (str): name of the eBPF program.
+      bpf_program_sha1_hash (str): SHA-1 hash of the eBPF program.
+      bpf_program_sha256_hash (str): SHA-256 hash of the eBPF program.
+      bpf_program_sha512_hash (str): SHA-512 hash of the eBPF program.
+      bpf_program_size (int): size of the eBPF program, in bytes.
+      bpf_program_tag (str): tag of the eBPF program.
+      bpf_program_type_identifier (int): identifier of the type of eBPF program.
+      bpf_program_type_name (str): name of the type of eBPF program.
+      bpf_program_verified_instructions (int): number of instructions processed
+          by the eBPF verifier.
+    """
+
+    DATA_TYPE = "kunai:bpf_prog_load"
+
+    def __init__(self):
+        """Initializes event data."""
+        super().__init__()
+        self.bpf_program_attached_function = None
+        self.bpf_program_identifier = None
+        self.bpf_program_kernel_symbol = None
+        self.bpf_program_loaded = None
+        self.bpf_program_md5_hash = None
+        self.bpf_program_name = None
+        self.bpf_program_sha1_hash = None
+        self.bpf_program_sha256_hash = None
+        self.bpf_program_sha512_hash = None
+        self.bpf_program_size = None
+        self.bpf_program_tag = None
+        self.bpf_program_type_identifier = None
+        self.bpf_program_type_name = None
+        self.bpf_program_verified_instructions = None
+
+
+class KunaiBPFSocketFilterEventData(KunaiEventData):
+    """Kunai bpf_socket_filter (eBPF socket filter attach) event data.
+
+    Attributes:
+      attached (bool): True if the filter was attached to the socket.
+      bpf_filter_length (int): number of instructions of the filter.
+      bpf_filter_md5_hash (str): MD5 hash of the filter.
+      bpf_filter_sha1_hash (str): SHA-1 hash of the filter.
+      bpf_filter_sha256_hash (str): SHA-256 hash of the filter.
+      bpf_filter_sha512_hash (str): SHA-512 hash of the filter.
+      bpf_filter_size (int): size of the filter, in bytes.
+      protocol (str): transport protocol of the socket.
+      socket_domain (str): domain (address family) of the socket.
+      socket_type (str): type of the socket.
+    """
+
+    DATA_TYPE = "kunai:bpf_socket_filter"
+
+    def __init__(self):
+        """Initializes event data."""
+        super().__init__()
+        self.attached = None
+        self.bpf_filter_length = None
+        self.bpf_filter_md5_hash = None
+        self.bpf_filter_sha1_hash = None
+        self.bpf_filter_sha256_hash = None
+        self.bpf_filter_sha512_hash = None
+        self.bpf_filter_size = None
+        self.protocol = None
+        self.socket_domain = None
+        self.socket_type = None
+
+
+class KunaiExitGroupEventData(KunaiEventData):
+    """Kunai exit_group (process exit) event data.
+
+    Attributes:
+      error_code (int): error code of the exit, as recorded by Kunai.
+    """
+
+    DATA_TYPE = "kunai:exit_group"
+
+    def __init__(self):
+        """Initializes event data."""
+        super().__init__()
+        self.error_code = None
+
+
+class KunaiFileCreateEventData(KunaiEventData):
+    """Kunai file_create event data.
+
+    Attributes:
+      path (str): path of the file that was created.
+    """
+
+    DATA_TYPE = "kunai:file_create"
+
+    def __init__(self):
+        """Initializes event data."""
+        super().__init__()
+        self.path = None
+
+
+class KunaiFileRenameEventData(KunaiEventData):
+    """Kunai file_rename event data.
+
+    Attributes:
+      new_path (str): path of the file after it was renamed.
+      old_path (str): path of the file before it was renamed.
+    """
+
+    DATA_TYPE = "kunai:file_rename"
+
+    def __init__(self):
+        """Initializes event data."""
+        super().__init__()
+        self.new_path = None
+        self.old_path = None
+
+
+class KunaiFileUnlinkEventData(KunaiEventData):
+    """Kunai file_unlink (file deletion) event data.
+
+    Attributes:
+      path (str): path of the file that was unlinked.
+      success (bool): True if the file was unlinked.
+    """
+
+    DATA_TYPE = "kunai:file_unlink"
+
+    def __init__(self):
+        """Initializes event data."""
+        super().__init__()
+        self.path = None
+        self.success = None
+
+
+class KunaiKillEventData(KunaiEventData):
+    """Kunai kill (signal sent to a process) event data.
+
+    Attributes:
+      signal (str): signal that was sent.
+      target_command_line (str): command line of the process that was signaled.
+      target_executable (str): path of the executable of the signaled process.
+      target_group_identifier (int): identifier (GID) of the group of the
+          signaled process.
+      target_group_name (str): name of the group of the signaled process.
+      target_mount_namespace (int): identifier of the mount namespace of the
+          signaled process.
+      target_process_guuid (str): global unique identifier of the signaled
+          process.
+      target_process_identifier (int): identifier (PID) of the signaled process.
+      target_process_name (str): name of the signaled process.
+      target_thread_group_identifier (int): identifier (TGID) of the signaled
+          process.
+      target_user_identifier (int): identifier (UID) of the user of the signaled
+          process.
+      target_username (str): name of the user of the signaled process.
+    """
+
+    DATA_TYPE = "kunai:kill"
+
+    def __init__(self):
+        """Initializes event data."""
+        super().__init__()
+        self.signal = None
+        self.target_command_line = None
+        self.target_executable = None
+        self.target_group_identifier = None
+        self.target_group_name = None
+        self.target_mount_namespace = None
+        self.target_process_guuid = None
+        self.target_process_identifier = None
+        self.target_process_name = None
+        self.target_thread_group_identifier = None
+        self.target_user_identifier = None
+        self.target_username = None
+
+
+class KunaiMmapExecEventData(KunaiEventData):
+    """Kunai mmap_exec (executable file mapped into memory) event data.
+
+    Attributes:
+      mapped_hash_error (str): error that prevented hashing the mapped file.
+      mapped_md5_hash (str): MD5 hash of the mapped file.
+      mapped_path (str): path of the mapped file.
+      mapped_sha1_hash (str): SHA-1 hash of the mapped file.
+      mapped_sha256_hash (str): SHA-256 hash of the mapped file.
+      mapped_sha512_hash (str): SHA-512 hash of the mapped file.
+      mapped_size (int): size of the mapped file, in bytes.
+    """
+
+    DATA_TYPE = "kunai:mmap_exec"
+
+    def __init__(self):
+        """Initializes event data."""
+        super().__init__()
+        self.mapped_hash_error = None
+        self.mapped_md5_hash = None
+        self.mapped_path = None
+        self.mapped_sha1_hash = None
+        self.mapped_sha256_hash = None
+        self.mapped_sha512_hash = None
+        self.mapped_size = None
+
+
+class KunaiSendDataEventData(KunaiEventData):
+    """Kunai send_data (data sent over a network socket) event data.
+
+    Attributes:
+      community_id (str): Community ID flow hash of the flow.
+      data_entropy (float): entropy of the data that was sent.
+      data_size (int): size of the data that was sent, in bytes.
+      destination_hostname (str): hostname of the destination.
+      destination_ip_address (str): IP address of the destination.
+      destination_is_public (bool): True if the destination IP address is public.
+      destination_port (int): port of the destination.
+      protocol (str): transport protocol of the socket.
+      socket_domain (str): domain (address family) of the socket.
+      socket_type (str): type of the socket.
+      source_ip_address (str): IP address of the source.
+      source_port (int): port of the source.
+    """
+
+    DATA_TYPE = "kunai:send_data"
+
+    def __init__(self):
+        """Initializes event data."""
+        super().__init__()
+        self.community_id = None
+        self.data_entropy = None
+        self.data_size = None
+        self.destination_hostname = None
+        self.destination_ip_address = None
+        self.destination_is_public = None
+        self.destination_port = None
+        self.protocol = None
+        self.socket_domain = None
+        self.socket_type = None
+        self.source_ip_address = None
+        self.source_port = None
+
+
 class KunaiJSONLPlugin(interface.JSONLPlugin):
     """JSON-L parser plugin for Kunai log files.
 
@@ -289,9 +535,8 @@ class KunaiJSONLPlugin(interface.JSONLPlugin):
         "interpreter_sha512_hash": ("data", "interpreter", "sha512"),
     }
 
-    _CONNECT_ATTRIBUTES = {
+    _NETWORK_FLOW_ATTRIBUTES = {
         "community_id": ("data", "community_id"),
-        "connected": ("data", "connected"),
         "destination_hostname": ("data", "dst", "hostname"),
         "destination_ip_address": ("data", "dst", "ip"),
         "destination_is_public": ("data", "dst", "public"),
@@ -301,6 +546,90 @@ class KunaiJSONLPlugin(interface.JSONLPlugin):
         "socket_type": ("data", "socket", "type"),
         "source_ip_address": ("data", "src", "ip"),
         "source_port": ("data", "src", "port"),
+    }
+
+    _CONNECT_ATTRIBUTES = {
+        **_NETWORK_FLOW_ATTRIBUTES,
+        "connected": ("data", "connected"),
+    }
+
+    _SEND_DATA_ATTRIBUTES = {
+        **_NETWORK_FLOW_ATTRIBUTES,
+        "data_entropy": ("data", "data_entropy"),
+        "data_size": ("data", "data_size"),
+    }
+
+    _BPF_PROGRAM_LOAD_ATTRIBUTES = {
+        "bpf_program_attached_function": ("data", "attached_func"),
+        "bpf_program_identifier": ("data", "id"),
+        "bpf_program_kernel_symbol": ("data", "ksym"),
+        "bpf_program_loaded": ("data", "loaded"),
+        "bpf_program_md5_hash": ("data", "bpf_prog", "md5"),
+        "bpf_program_name": ("data", "name"),
+        "bpf_program_sha1_hash": ("data", "bpf_prog", "sha1"),
+        "bpf_program_sha256_hash": ("data", "bpf_prog", "sha256"),
+        "bpf_program_sha512_hash": ("data", "bpf_prog", "sha512"),
+        "bpf_program_size": ("data", "bpf_prog", "size"),
+        "bpf_program_tag": ("data", "tag"),
+        "bpf_program_type_identifier": ("data", "prog_type", "id"),
+        "bpf_program_type_name": ("data", "prog_type", "name"),
+        "bpf_program_verified_instructions": ("data", "verified_insns"),
+    }
+
+    _BPF_SOCKET_FILTER_ATTRIBUTES = {
+        "attached": ("data", "attached"),
+        "bpf_filter_length": ("data", "filter", "len"),
+        "bpf_filter_md5_hash": ("data", "filter", "md5"),
+        "bpf_filter_sha1_hash": ("data", "filter", "sha1"),
+        "bpf_filter_sha256_hash": ("data", "filter", "sha256"),
+        "bpf_filter_sha512_hash": ("data", "filter", "sha512"),
+        "bpf_filter_size": ("data", "filter", "size"),
+        "protocol": ("data", "socket", "proto"),
+        "socket_domain": ("data", "socket", "domain"),
+        "socket_type": ("data", "socket", "type"),
+    }
+
+    _EXIT_GROUP_ATTRIBUTES = {
+        "error_code": ("data", "error_code"),
+    }
+
+    _FILE_CREATE_ATTRIBUTES = {
+        "path": ("data", "path"),
+    }
+
+    _FILE_RENAME_ATTRIBUTES = {
+        "new_path": ("data", "new"),
+        "old_path": ("data", "old"),
+    }
+
+    _FILE_UNLINK_ATTRIBUTES = {
+        "path": ("data", "path"),
+        "success": ("data", "success"),
+    }
+
+    _KILL_ATTRIBUTES = {
+        "signal": ("data", "signal"),
+        "target_command_line": ("data", "target", "command_line"),
+        "target_executable": ("data", "target", "exe", "path"),
+        "target_group_identifier": ("data", "target", "task", "gid"),
+        "target_group_name": ("data", "target", "task", "group"),
+        "target_mount_namespace": ("data", "target", "task", "namespaces", "mnt"),
+        "target_process_guuid": ("data", "target", "task", "guuid"),
+        "target_process_identifier": ("data", "target", "task", "pid"),
+        "target_process_name": ("data", "target", "task", "name"),
+        "target_thread_group_identifier": ("data", "target", "task", "tgid"),
+        "target_user_identifier": ("data", "target", "task", "uid"),
+        "target_username": ("data", "target", "task", "user"),
+    }
+
+    _MMAP_EXEC_ATTRIBUTES = {
+        "mapped_hash_error": ("data", "mapped", "error"),
+        "mapped_md5_hash": ("data", "mapped", "md5"),
+        "mapped_path": ("data", "mapped", "path"),
+        "mapped_sha1_hash": ("data", "mapped", "sha1"),
+        "mapped_sha256_hash": ("data", "mapped", "sha256"),
+        "mapped_sha512_hash": ("data", "mapped", "sha512"),
+        "mapped_size": ("data", "mapped", "size"),
     }
 
     _DNS_QUERY_ATTRIBUTES = {
@@ -320,10 +649,22 @@ class KunaiJSONLPlugin(interface.JSONLPlugin):
     # Maps the name of a Kunai event to the event data class and the attributes
     # that are specific to that event.
     _EVENT_DEFINITIONS = {
+        "bpf_prog_load": (KunaiBPFProgramLoadEventData, _BPF_PROGRAM_LOAD_ATTRIBUTES),
+        "bpf_socket_filter": (
+            KunaiBPFSocketFilterEventData,
+            _BPF_SOCKET_FILTER_ATTRIBUTES,
+        ),
         "connect": (KunaiConnectEventData, _CONNECT_ATTRIBUTES),
         "dns_query": (KunaiDNSQueryEventData, _DNS_QUERY_ATTRIBUTES),
         "execve": (KunaiExecveEventData, _EXECVE_ATTRIBUTES),
         "execve_script": (KunaiExecveScriptEventData, _EXECVE_SCRIPT_ATTRIBUTES),
+        "exit_group": (KunaiExitGroupEventData, _EXIT_GROUP_ATTRIBUTES),
+        "file_create": (KunaiFileCreateEventData, _FILE_CREATE_ATTRIBUTES),
+        "file_rename": (KunaiFileRenameEventData, _FILE_RENAME_ATTRIBUTES),
+        "file_unlink": (KunaiFileUnlinkEventData, _FILE_UNLINK_ATTRIBUTES),
+        "kill": (KunaiKillEventData, _KILL_ATTRIBUTES),
+        "mmap_exec": (KunaiMmapExecEventData, _MMAP_EXEC_ATTRIBUTES),
+        "send_data": (KunaiSendDataEventData, _SEND_DATA_ATTRIBUTES),
     }
 
     def _GetValueByPath(self, json_dict, path):
