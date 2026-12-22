@@ -49,7 +49,7 @@ class KunaiJSONLPluginTest(test_lib.JSONLPluginTestCase):
         number_of_event_data = storage_writer.GetNumberOfAttributeContainers(
             "event_data"
         )
-        self.assertEqual(number_of_event_data, 21)
+        self.assertEqual(number_of_event_data, 24)
 
         number_of_warnings = storage_writer.GetNumberOfAttributeContainers(
             "extraction_warning"
@@ -498,6 +498,50 @@ class KunaiJSONLPluginTest(test_lib.JSONLPluginTestCase):
             "recorded_time": "2026-12-20T22:25:07.206691903+00:00",
         }
         event_data = storage_writer.GetAttributeContainerByIndex("event_data", 20)
+        self.CheckEventData(event_data, expected_event_values)
+
+        # Detection of rules: the detection is not the Kunai filter.
+        expected_event_values = {
+            "command_line": "/tmp/example-binary",
+            "data_type": "kunai:execve",
+            "detection_attack": ["T1027.011"],
+            "detection_iocs": None,
+            "detection_rules": ["run.tmpfs"],
+            "detection_severity": 2,
+            "detection_tags": ["os:linux"],
+            "executable": "/tmp/example-binary",
+            "filter_rules": None,
+            "filter_tags": None,
+            "recorded_time": "2026-12-20T23:14:35.512345678+00:00",
+        }
+        event_data = storage_writer.GetAttributeContainerByIndex("event_data", 21)
+        self.CheckEventData(event_data, expected_event_values)
+
+        # Detection of an indicator of compromise in a path.
+        expected_event_values = {
+            "data_type": "kunai:file_create",
+            "detection_attack": None,
+            "detection_iocs": ["/tmp/example-ioc.txt"],
+            "detection_rules": None,
+            "detection_severity": 5,
+            "detection_tags": None,
+            "path": "/tmp/example-ioc.txt",
+            "recorded_time": "2026-12-22T00:50:30.227566913+00:00",
+        }
+        event_data = storage_writer.GetAttributeContainerByIndex("event_data", 22)
+        self.CheckEventData(event_data, expected_event_values)
+
+        # Detection of an indicator of compromise together with a Kunai filter.
+        expected_event_values = {
+            "data_type": "kunai:dns_query",
+            "detection_iocs": ["resolver.example.com"],
+            "detection_severity": 4,
+            "filter_rules": ["log.interesting_events"],
+            "filter_tags": ["os:linux"],
+            "query": "resolver.example.com",
+            "recorded_time": "2026-12-22T00:51:23.473415250+00:00",
+        }
+        event_data = storage_writer.GetAttributeContainerByIndex("event_data", 23)
         self.CheckEventData(event_data, expected_event_values)
 
 
