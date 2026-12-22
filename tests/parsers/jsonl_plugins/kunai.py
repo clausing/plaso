@@ -49,7 +49,7 @@ class KunaiJSONLPluginTest(test_lib.JSONLPluginTestCase):
         number_of_event_data = storage_writer.GetNumberOfAttributeContainers(
             "event_data"
         )
-        self.assertEqual(number_of_event_data, 24)
+        self.assertEqual(number_of_event_data, 28)
 
         number_of_warnings = storage_writer.GetNumberOfAttributeContainers(
             "extraction_warning"
@@ -542,6 +542,66 @@ class KunaiJSONLPluginTest(test_lib.JSONLPluginTestCase):
             "recorded_time": "2026-12-22T00:51:23.473415250+00:00",
         }
         event_data = storage_writer.GetAttributeContainerByIndex("event_data", 23)
+        self.CheckEventData(event_data, expected_event_values)
+
+        # Close of a written file that matched an indicator of compromise.
+        expected_event_values = {
+            "data_type": "kunai:write_close",
+            "detection_iocs": ["/tmp/example-yara-test.txt"],
+            "detection_severity": 5,
+            "event_identifier": 87,
+            "filter_actions": None,
+            "filter_rules": None,
+            "path": "/tmp/example-yara-test.txt",
+            "recorded_time": "2026-12-22T19:05:07.420052951+00:00",
+        }
+        event_data = storage_writer.GetAttributeContainerByIndex("event_data", 24)
+        self.CheckEventData(event_data, expected_event_values)
+
+        # The same event, logged again because a rule with an action matched.
+        expected_event_values = {
+            "data_type": "kunai:write_close",
+            "event_identifier": 87,
+            "event_uuid": "8a4c1e2b-5f6d-4b7a-9c3e-1a2b3c4d5e60",
+            "filter_actions": ["scan-files"],
+            "filter_rules": ["include.all", "scan.example.file"],
+            "path": "/tmp/example-yara-test.txt",
+        }
+        event_data = storage_writer.GetAttributeContainerByIndex("event_data", 25)
+        self.CheckEventData(event_data, expected_event_values)
+
+        # Scan of a file with YARA rules: a signature matched.
+        expected_event_values = {
+            "command_line": None,
+            "data_type": "kunai:file_scan",
+            "detection_iocs": ["/tmp/example-yara-test.txt"],
+            "detection_severity": 5,
+            "event_identifier": 500,
+            "file_hash_error": None,
+            "file_md5_hash": "93bd399e54ee9971e69e86249da4c716",
+            "file_sha256_hash": (
+                "9d8d9e2a2adf8b9ee1cd7b89299437531a2a97e4d034af211b712ae2c72793c0"
+            ),
+            "file_size": 25,
+            "filter_rules": None,
+            "path": "/tmp/example-yara-test.txt",
+            "positives": 1,
+            "recorded_time": "2026-12-22T19:05:07.420052951+00:00",
+            "scan_error": None,
+            "signatures": ["example_test_marker"],
+            "source_event_uuid": "8a4c1e2b-5f6d-4b7a-9c3e-1a2b3c4d5e60",
+        }
+        event_data = storage_writer.GetAttributeContainerByIndex("event_data", 26)
+        self.CheckEventData(event_data, expected_event_values)
+
+        # The same scan, logged again together with the rules of the filter.
+        expected_event_values = {
+            "data_type": "kunai:file_scan",
+            "filter_actions": None,
+            "filter_rules": ["include.all", "show.example.file_scan"],
+            "signatures": ["example_test_marker"],
+        }
+        event_data = storage_writer.GetAttributeContainerByIndex("event_data", 27)
         self.CheckEventData(event_data, expected_event_values)
 
 

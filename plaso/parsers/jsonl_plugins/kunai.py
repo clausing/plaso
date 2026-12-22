@@ -34,6 +34,7 @@ class KunaiEventData(events.EventData):
       event_name (str): Kunai name of the type of event.
       event_uuid (str): unique identifier of the event.
       executable (str): path of the executable of the process.
+      filter_actions (list[str]): actions of the Kunai rules that matched the event.
       filter_rules (list[str]): names of the Kunai rules that matched the event.
       filter_tags (list[str]): tags of the Kunai rules that matched the event.
       group_identifier (int): identifier (GID) of the group of the process.
@@ -81,6 +82,7 @@ class KunaiEventData(events.EventData):
         self.event_name = None
         self.event_uuid = None
         self.executable = None
+        self.filter_actions = None
         self.filter_rules = None
         self.filter_tags = None
         self.group_identifier = None
@@ -357,6 +359,45 @@ class KunaiFileRenameEventData(KunaiEventData):
         self.old_path = None
 
 
+class KunaiFileScanEventData(KunaiEventData):
+    """Kunai file_scan event data.
+
+    A file_scan event is the result of the scan of a file with the YARA rules
+    of Kunai.
+
+    Attributes:
+      file_hash_error (str): error that occurred while hashing the file.
+      file_md5_hash (str): MD5 hash of the scanned file.
+      file_sha1_hash (str): SHA-1 hash of the scanned file.
+      file_sha256_hash (str): SHA-256 hash of the scanned file.
+      file_sha512_hash (str): SHA-512 hash of the scanned file.
+      file_size (int): size of the scanned file in bytes.
+      path (str): path of the scanned file.
+      positives (int): number of signatures that matched the file.
+      scan_error (str): error that occurred while scanning the file.
+      signatures (list[str]): names of the signatures that matched the file.
+      source_event_uuid (str): unique identifier of the event that triggered
+          the scan.
+    """
+
+    DATA_TYPE = "kunai:file_scan"
+
+    def __init__(self):
+        """Initializes event data."""
+        super().__init__()
+        self.file_hash_error = None
+        self.file_md5_hash = None
+        self.file_sha1_hash = None
+        self.file_sha256_hash = None
+        self.file_sha512_hash = None
+        self.file_size = None
+        self.path = None
+        self.positives = None
+        self.scan_error = None
+        self.signatures = None
+        self.source_event_uuid = None
+
+
 class KunaiFileUnlinkEventData(KunaiEventData):
     """Kunai file_unlink (file deletion) event data.
 
@@ -562,6 +603,21 @@ class KunaiStartEventData(KunaiEventData):
         self.uptime = None
 
 
+class KunaiWriteCloseEventData(KunaiEventData):
+    """Kunai write_close event data.
+
+    Attributes:
+      path (str): path of the file that was closed after it was written.
+    """
+
+    DATA_TYPE = "kunai:write_close"
+
+    def __init__(self):
+        """Initializes event data."""
+        super().__init__()
+        self.path = None
+
+
 class KunaiWriteConfigEventData(KunaiEventData):
     """Kunai write_config (configuration file write) event data.
 
@@ -604,6 +660,7 @@ class KunaiJSONLPlugin(interface.JSONLPlugin):
         "event_name": ("info", "event", "name"),
         "event_uuid": ("info", "event", "uuid"),
         "executable": ("data", "exe", "path"),
+        "filter_actions": ("filter", "actions"),
         "filter_rules": ("filter", "rules"),
         "filter_tags": ("filter", "tags"),
         "group_identifier": ("info", "task", "gid"),
@@ -716,6 +773,20 @@ class KunaiJSONLPlugin(interface.JSONLPlugin):
         "old_path": ("data", "old"),
     }
 
+    _FILE_SCAN_ATTRIBUTES = {
+        "file_hash_error": ("data", "meta", "error"),
+        "file_md5_hash": ("data", "meta", "md5"),
+        "file_sha1_hash": ("data", "meta", "sha1"),
+        "file_sha256_hash": ("data", "meta", "sha256"),
+        "file_sha512_hash": ("data", "meta", "sha512"),
+        "file_size": ("data", "meta", "size"),
+        "path": ("data", "path"),
+        "positives": ("data", "positives"),
+        "scan_error": ("data", "scan_error"),
+        "signatures": ("data", "signatures"),
+        "source_event_uuid": ("data", "source_event"),
+    }
+
     _FILE_UNLINK_ATTRIBUTES = {
         "path": ("data", "path"),
         "success": ("data", "success"),
@@ -799,6 +870,10 @@ class KunaiJSONLPlugin(interface.JSONLPlugin):
 
     # Maps the name of a Kunai event to the event data class and the attributes
     # that are specific to that event.
+    _WRITE_CLOSE_ATTRIBUTES = {
+        "path": ("data", "path"),
+    }
+
     _EVENT_DEFINITIONS = {
         "bpf_prog_load": (KunaiBPFProgramLoadEventData, _BPF_PROGRAM_LOAD_ATTRIBUTES),
         "bpf_socket_filter": (
@@ -812,6 +887,7 @@ class KunaiJSONLPlugin(interface.JSONLPlugin):
         "exit_group": (KunaiExitGroupEventData, _EXIT_GROUP_ATTRIBUTES),
         "file_create": (KunaiFileCreateEventData, _FILE_CREATE_ATTRIBUTES),
         "file_rename": (KunaiFileRenameEventData, _FILE_RENAME_ATTRIBUTES),
+        "file_scan": (KunaiFileScanEventData, _FILE_SCAN_ATTRIBUTES),
         "file_unlink": (KunaiFileUnlinkEventData, _FILE_UNLINK_ATTRIBUTES),
         "init_module": (KunaiInitModuleEventData, _INIT_MODULE_ATTRIBUTES),
         "kill": (KunaiKillEventData, _KILL_ATTRIBUTES),
@@ -819,6 +895,7 @@ class KunaiJSONLPlugin(interface.JSONLPlugin):
         "read_config": (KunaiReadConfigEventData, _CONFIG_ATTRIBUTES),
         "send_data": (KunaiSendDataEventData, _SEND_DATA_ATTRIBUTES),
         "start": (KunaiStartEventData, _START_ATTRIBUTES),
+        "write_close": (KunaiWriteCloseEventData, _WRITE_CLOSE_ATTRIBUTES),
         "write_config": (KunaiWriteConfigEventData, _CONFIG_ATTRIBUTES),
     }
 

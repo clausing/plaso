@@ -899,6 +899,12 @@ attribute_mappings:
   description: 'Recorded Time'
 place_holder_event: true
 ---
+data_type: 'kunai:file_scan'
+attribute_mappings:
+- name: 'recorded_time'
+  description: 'Recorded Time'
+place_holder_event: true
+---
 data_type: 'kunai:file_unlink'
 attribute_mappings:
 - name: 'recorded_time'
@@ -939,6 +945,12 @@ data_type: 'kunai:start'
 attribute_mappings:
 - name: 'boot_time'
   description: 'Boot Time'
+- name: 'recorded_time'
+  description: 'Recorded Time'
+place_holder_event: true
+---
+data_type: 'kunai:write_close'
+attribute_mappings:
 - name: 'recorded_time'
   description: 'Recorded Time'
 place_holder_event: true
