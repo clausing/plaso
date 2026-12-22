@@ -49,7 +49,7 @@ class KunaiJSONLPluginTest(test_lib.JSONLPluginTestCase):
         number_of_event_data = storage_writer.GetNumberOfAttributeContainers(
             "event_data"
         )
-        self.assertEqual(number_of_event_data, 28)
+        self.assertEqual(number_of_event_data, 30)
 
         number_of_warnings = storage_writer.GetNumberOfAttributeContainers(
             "extraction_warning"
@@ -602,6 +602,38 @@ class KunaiJSONLPluginTest(test_lib.JSONLPluginTestCase):
             "signatures": ["example_test_marker"],
         }
         event_data = storage_writer.GetAttributeContainerByIndex("event_data", 27)
+        self.CheckEventData(event_data, expected_event_values)
+
+        # Memory made executable, flagged by a detection rule.
+        expected_event_values = {
+            "address": "0x7f0000001000",
+            "command_line": (
+                "/usr/local/bin/example-tool scan /tmp/example-rules.yar "
+                "/tmp/example-ioc.txt"
+            ),
+            "data": None,
+            "data_type": "kunai:mprotect_exec",
+            "detection_attack": ["T1055"],
+            "detection_rules": ["heur.mprotect"],
+            "detection_severity": 5,
+            "detection_tags": ["os:linux"],
+            "event_identifier": 40,
+            "executable": "/usr/local/bin/example-tool",
+            "filter_rules": None,
+            "protection": "0x5",
+            "recorded_time": "2026-12-22T19:19:47.350893123+00:00",
+        }
+        event_data = storage_writer.GetAttributeContainerByIndex("event_data", 28)
+        self.CheckEventData(event_data, expected_event_values)
+
+        # The same event, logged again together with the rules of the filter.
+        expected_event_values = {
+            "address": "0x7f0000001000",
+            "data_type": "kunai:mprotect_exec",
+            "filter_rules": ["include.all"],
+            "protection": "0x5",
+        }
+        event_data = storage_writer.GetAttributeContainerByIndex("event_data", 29)
         self.CheckEventData(event_data, expected_event_values)
 
 

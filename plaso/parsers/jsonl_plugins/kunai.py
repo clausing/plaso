@@ -484,6 +484,23 @@ class KunaiMmapExecEventData(KunaiEventData):
         self.mapped_size = None
 
 
+class KunaiMprotectExecEventData(KunaiEventData):
+    """Kunai mprotect_exec (memory made executable) event data.
+
+    Attributes:
+      address (str): address of the memory, as a hexadecimal string.
+      protection (str): protection flags of the memory, as a hexadecimal string.
+    """
+
+    DATA_TYPE = "kunai:mprotect_exec"
+
+    def __init__(self):
+        """Initializes event data."""
+        super().__init__()
+        self.address = None
+        self.protection = None
+
+
 class KunaiSendDataEventData(KunaiEventData):
     """Kunai send_data (data sent over a network socket) event data.
 
@@ -817,6 +834,11 @@ class KunaiJSONLPlugin(interface.JSONLPlugin):
         "mapped_size": ("data", "mapped", "size"),
     }
 
+    _MPROTECT_EXEC_ATTRIBUTES = {
+        "address": ("data", "addr"),
+        "protection": ("data", "prot"),
+    }
+
     _DNS_QUERY_ATTRIBUTES = {
         "community_id": ("data", "community_id"),
         "dns_server_ip_address": ("data", "dns_server", "ip"),
@@ -892,6 +914,7 @@ class KunaiJSONLPlugin(interface.JSONLPlugin):
         "init_module": (KunaiInitModuleEventData, _INIT_MODULE_ATTRIBUTES),
         "kill": (KunaiKillEventData, _KILL_ATTRIBUTES),
         "mmap_exec": (KunaiMmapExecEventData, _MMAP_EXEC_ATTRIBUTES),
+        "mprotect_exec": (KunaiMprotectExecEventData, _MPROTECT_EXEC_ATTRIBUTES),
         "read_config": (KunaiReadConfigEventData, _CONFIG_ATTRIBUTES),
         "send_data": (KunaiSendDataEventData, _SEND_DATA_ATTRIBUTES),
         "start": (KunaiStartEventData, _START_ATTRIBUTES),

@@ -929,6 +929,12 @@ attribute_mappings:
   description: 'Recorded Time'
 place_holder_event: true
 ---
+data_type: 'kunai:mprotect_exec'
+attribute_mappings:
+- name: 'recorded_time'
+  description: 'Recorded Time'
+place_holder_event: true
+---
 data_type: 'kunai:read_config'
 attribute_mappings:
 - name: 'recorded_time'
